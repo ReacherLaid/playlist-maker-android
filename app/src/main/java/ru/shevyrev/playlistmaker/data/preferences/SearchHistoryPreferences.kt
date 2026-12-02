@@ -16,8 +16,8 @@ class SearchHistoryPreferences(
         CoroutineScope(CoroutineName("search-history-preferences") + SupervisorJob())
 ) {
 
-    fun addEntry(word: String) {
-        if (word.isBlank()) return
+    fun addEntry(query: String) {
+        if (query.isBlank()) return
 
         coroutineScope.launch {
             dataStore.edit { preferences ->
@@ -29,8 +29,8 @@ class SearchHistoryPreferences(
                     mutableListOf()
                 }
 
-                history.remove(word)
-                history.add(0, word)
+                history.remove(query)
+                history.add(0, query)
 
                 val updated = history
                     .take(MAX_ENTRIES)
