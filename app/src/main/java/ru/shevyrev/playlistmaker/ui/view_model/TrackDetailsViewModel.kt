@@ -59,7 +59,7 @@ class TrackDetailsViewModel(
         val current = (_state.value as? State.Content)?.track ?: return
 
         viewModelScope.launch {
-            tracksRepository.insertSongToPlaylist(
+            tracksRepository.addTrackToPlaylist(
                 current.copy(playlistId = playlistId),
                 playlistId
             )

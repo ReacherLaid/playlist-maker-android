@@ -9,7 +9,7 @@ interface TracksRepository {
 
     fun getFavoriteTracks(): Flow<List<Track>>
 
-    suspend fun insertSongToPlaylist(track: Track, playlistId: Long)
+    suspend fun addTrackToPlaylist(track: Track, playlistId: Long)
 
     suspend fun updateTrackFavoriteStatus(track: Track, isFavorite: Boolean)
 

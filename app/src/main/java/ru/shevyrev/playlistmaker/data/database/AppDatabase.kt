@@ -19,7 +19,7 @@ import ru.shevyrev.playlistmaker.data.database.entity.TrackEntity
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tracksDao(): TracksDao
-    abstract fun playlistsDao(): PlaylistDao
+    abstract fun playlistDao(): PlaylistDao
 
     companion object {
         @Volatile

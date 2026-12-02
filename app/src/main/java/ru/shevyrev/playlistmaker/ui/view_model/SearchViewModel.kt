@@ -2,26 +2,29 @@ package ru.shevyrev.playlistmaker.ui.view_model
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import ru.shevyrev.playlistmaker.domain.SearchHistoryRepository
-import ru.shevyrev.playlistmaker.domain.Track
-import ru.shevyrev.playlistmaker.domain.TracksRepository
-import ru.shevyrev.playlistmaker.domain.Word
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import ru.shevyrev.playlistmaker.domain.SearchHistoryRepository
+import ru.shevyrev.playlistmaker.domain.SearchQuery
+import ru.shevyrev.playlistmaker.domain.Track
+import ru.shevyrev.playlistmaker.domain.TracksRepository
 import java.io.IOException
 
-@OptIn(ExperimentalStdlibApi::class, FlowPreview::class)
+@OptIn(FlowPreview::class)
 class SearchViewModel(
     private val tracksRepository: TracksRepository,
     private val searchHistoryRepository: SearchHistoryRepository
 ) : ViewModel() {
-    private val _searchScreenState = MutableStateFlow<SearchState>(SearchState.Initial)
+    private val _searchScreenState = MutableStateFlow<SearchUiState>(SearchUiState.Idle)
     val searchScreenState = _searchScreenState.asStateFlow()
 
-    private val _history = MutableStateFlow<List<Word>>(emptyList())
-
+    private val _history = MutableStateFlow<List<SearchQuery>>(emptyList())
     private val _query = MutableStateFlow("")
 
     init {
@@ -31,11 +34,11 @@ class SearchViewModel(
             _query
                 .debounce(500)
                 .distinctUntilChanged()
-                .collect { query ->
-                    if (query.isEmpty()) {
+                .collect { text ->
+                    if (text.isBlank()) {
                         clearSearch()
                     } else {
-                        search(query)
+                        search(text)
                     }
                 }
         }
@@ -49,40 +52,51 @@ class SearchViewModel(
         }
     }
 
-    fun onQueryChange(newValue: String) {
-        _query.value = newValue
+    fun onQueryChange(text: String) {
+        _query.value = text
+        if (text.isBlank()) {
+            _searchScreenState.value = SearchUiState.Idle
+        }
     }
 
-    fun search(whatSearch: String) {
+    fun search(query: String) {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) {
+            clearSearch()
+            return
+        }
+
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _searchScreenState.value = SearchState.Searching
+                _searchScreenState.value = SearchUiState.Loading
+                searchHistoryRepository.addToHistory(SearchQuery(text = trimmed))
 
-                searchHistoryRepository.addToHistory(
-                    Word(word = whatSearch)
-                )
-
-                val list = tracksRepository.searchTracks(expression = whatSearch)
-                _searchScreenState.value = SearchState.Success(list = list)
-
+                val tracks = tracksRepository.searchTracks(expression = trimmed)
+                _searchScreenState.value = if (tracks.isEmpty()) {
+                    SearchUiState.Empty
+                } else {
+                    SearchUiState.Content(tracks = tracks)
+                }
             } catch (e: IOException) {
-                _searchScreenState.value = SearchState.Fail(e.message.toString())
+                _searchScreenState.value = SearchUiState.Error(e.message ?: "network_error")
             }
         }
     }
 
     fun clearSearch() {
-        _searchScreenState.value = SearchState.Initial
+        _query.value = ""
+        _searchScreenState.value = SearchUiState.Idle
     }
 
-    suspend fun getHistoryList(): List<Word> {
+    suspend fun getHistoryList(): List<SearchQuery> {
         return searchHistoryRepository.getHistory().first()
     }
 }
 
-sealed class SearchState {
-    object Initial : SearchState()
-    object Searching : SearchState()
-    data class Success(val list: List<Track>) : SearchState()
-    data class Fail(val error: String) : SearchState()
+sealed interface SearchUiState {
+    data object Idle : SearchUiState
+    data object Loading : SearchUiState
+    data class Content(val tracks: List<Track>) : SearchUiState
+    data object Empty : SearchUiState
+    data class Error(val message: String) : SearchUiState
 }
