@@ -7,28 +7,28 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
 private val DarkColorScheme = darkColorScheme(
-    primary = EmeraldDarkAccent,
+    primary = SlateBlueDarkAccent,
     onPrimary = DarkBackground,
-    primaryContainer = EmeraldHeaderDark,
+    primaryContainer = DarkSurface,
     onPrimaryContainer = DarkTextPrimary,
-    secondary = EmeraldSecondary,
-    onSecondary = White,
+    secondary = SlateBlueDarkAccent,
+    onSecondary = DarkBackground,
     background = DarkBackground,
     onBackground = DarkTextPrimary,
     surface = DarkSurface,
     onSurface = DarkTextPrimary,
     surfaceVariant = DarkSurfaceVariant,
     onSurfaceVariant = DarkTextSecondary,
-    outline = DarkTextSecondary,
-    error = FavoriteCoral
+    outline = DarkDivider,
+    error = FavoriteRed
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = EmeraldPrimary,
+    primary = SlateBluePrimary,
     onPrimary = White,
-    primaryContainer = EmeraldPrimary,
+    primaryContainer = SlateBluePrimary,
     onPrimaryContainer = White,
-    secondary = EmeraldSecondary,
+    secondary = SlateBluePrimary,
     onSecondary = White,
     background = LightBackground,
     onBackground = LightTextPrimary,
@@ -36,8 +36,8 @@ private val LightColorScheme = lightColorScheme(
     onSurface = LightTextPrimary,
     surfaceVariant = LightSurfaceVariant,
     onSurfaceVariant = LightTextSecondary,
-    outline = LightTextSecondary,
-    error = FavoriteCoral
+    outline = LightDivider,
+    error = FavoriteRed
 )
 
 @Composable

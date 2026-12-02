@@ -139,9 +139,10 @@ fun NewPlaylistScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .fillMaxHeight(0.5f)
-                    .background(MaterialTheme.colorScheme.background)
-                    .clip(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp))
+                    .padding(horizontal = 24.dp, vertical = 8.dp)
+                    .fillMaxHeight(0.45f)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                             imagePickerLauncher.launch(arrayOf("image/*"))
