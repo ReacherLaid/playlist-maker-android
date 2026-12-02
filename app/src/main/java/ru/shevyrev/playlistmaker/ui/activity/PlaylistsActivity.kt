@@ -161,7 +161,11 @@ fun PlaylistListItem(playlist: Playlist, onClick: () -> Unit) {
         Spacer(modifier = Modifier.width(12.dp))
 
         Column {
-            Text(playlist.name, fontSize = 17.sp)
+            Text(
+                text = playlist.name,
+                fontSize = 17.sp,
+                color = MaterialTheme.colorScheme.onBackground
+            )
 
             val count = playlist.tracks.size
             Text(
